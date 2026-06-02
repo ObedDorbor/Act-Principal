@@ -1,0 +1,3 @@
+- [API Server zod import](api-server-zod.md) — use `import { z } from "zod"` (not `zod/v4`) in api-server routes; add `zod: "catalog:"` to package.json
+- [Drizzle inArray vs sql ANY](drizzle-inarray.md) — use `inArray()` not sql template for array filtering; sql`= ANY(${array})` generates broken SQL
+- [Wouter setLocation in render](wouter-setlocation.md) — never call setLocation during component render; wrap in useEffect to avoid React setState-in-render error

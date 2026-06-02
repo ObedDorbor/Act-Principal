@@ -1,33 +1,41 @@
 import { Router, type IRouter } from "express";
 import { db, usersTable } from "@workspace/db";
-import { eq } from "drizzle-orm";
-import { LoginBody } from "@workspace/api-zod";
+import { eq, or } from "drizzle-orm";
+import { z } from "zod";
 import { hashPassword, createSession, destroySession, requireAuth, AuthRequest } from "../lib/auth";
 
 const router: IRouter = Router();
 
+const LoginBody = z.object({
+  identifier: z.string().min(1),
+  password: z.string().min(1),
+});
+
 router.post("/auth/login", async (req, res): Promise<void> => {
   const parsed = LoginBody.safeParse(req.body);
   if (!parsed.success) {
-    res.status(400).json({ error: parsed.error.message });
+    res.status(400).json({ error: "identifier and password are required" });
     return;
   }
 
-  const { email, password } = parsed.data;
-  const [user] = await db.select().from(usersTable).where(eq(usersTable.email, email)).limit(1);
+  const { identifier, password } = parsed.data;
+
+  // Try email first, then studentId
+  const [user] = await db
+    .select()
+    .from(usersTable)
+    .where(or(eq(usersTable.email, identifier), eq(usersTable.studentId, identifier)))
+    .limit(1);
 
   if (!user || user.passwordHash !== hashPassword(password)) {
-    res.status(401).json({ error: "Invalid email or password" });
+    res.status(401).json({ error: "Invalid credentials" });
     return;
   }
 
   const token = createSession(user.id);
   const { passwordHash: _pw, ...safeUser } = user;
 
-  res.json({
-    user: safeUser,
-    token,
-  });
+  res.json({ user: safeUser, token });
 });
 
 router.post("/auth/logout", (req, res): void => {

@@ -1,10 +1,9 @@
 import crypto from "crypto";
 import { Request, Response, NextFunction } from "express";
 import { db, usersTable } from "@workspace/db";
-import { eq } from "drizzle-orm";
+import { eq, or } from "drizzle-orm";
 
-// Simple token store (in-memory for dev; replace with Redis/DB for production)
-const sessions = new Map<string, number>(); // token → userId
+const sessions = new Map<string, number>();
 
 export function generateToken(): string {
   return crypto.randomBytes(32).toString("hex");
@@ -72,10 +71,12 @@ export interface AuthRequest extends Request {
   user: {
     id: number;
     name: string;
-    email: string;
+    email: string | null;
     role: "student" | "teacher" | "admin";
     avatarUrl: string | null;
     studentId: string | null;
+    nickname: string | null;
+    pronouns: string | null;
     department: string | null;
     createdAt: Date;
     passwordHash: string;

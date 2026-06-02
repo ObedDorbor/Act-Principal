@@ -7,11 +7,13 @@ export const roleEnum = pgEnum("role", ["student", "teacher", "admin"]);
 export const usersTable = pgTable("users", {
   id: serial("id").primaryKey(),
   name: text("name").notNull(),
-  email: text("email").notNull().unique(),
+  email: text("email").unique(),
   passwordHash: text("password_hash").notNull(),
   role: roleEnum("role").notNull().default("student"),
   avatarUrl: text("avatar_url"),
-  studentId: text("student_id"),
+  studentId: text("student_id").unique(),
+  nickname: text("nickname"),
+  pronouns: text("pronouns"),
   department: text("department"),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
