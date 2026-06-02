@@ -1,0 +1,23 @@
+Act as a Principal Full-Stack Engineer and Lead Product Architect. I am building a highly advanced, role-based School Management and Smart Attendance system called SmartAttend. 
+
+I need you to write a comprehensive, production-ready implementation plan and the core code architecture. The application must separate views, permissions, and features for three distinct roles: 'student', 'teacher', and 'admin'. 
+
+Generate the deep technical architecture across the following layers:
+
+1. DATABASE SCHEMA & RBAC MIDDLEWARE (Node.js/Express or Python/FastAPI)
+- Define a relational database schema (PostgreSQL or Prisma models) for Users, Roles, Attendance Logs, Assignments, and AI-Interaction logs.
+- Write a robust Role-Based Access Control (RBAC) middleware function to protect backend API routes based on user tokens.
+- Ensure Admins have global CRUD permissions, Teachers have read/write access only to assigned classes, and Students have read-only access to their own data with write access restricted to specific forms (e.g., uploading absence excuses).
+
+2. ADVANCED AI SYSTEM INTEGRATION (OpenAI/Anthropic API Layer)
+Implement the backend controllers and prompts for two separate AI features:
+- A) The Student "AI Study Companion": An API endpoint that accepts a student's ID. It must automatically fetch their recent attendance records and missing classes, inject this context into the system prompt, and allow the student to chat with an AI tutor that knows exactly what lecture material they missed.
+- B) The Teacher "AI Integrity & Stylometry Tracker": An API endpoint for assignment grading. Instead of using generic AI detection, it accepts a student's current essay submission and compares its linguistic profile (sentence length variance, vocabulary complexity) against a vector database baseline of that student's *past* 3 unassisted submissions. It returns an anomaly score (0-100%) and highlights sudden shifts in writing style.
+
+3. DYNAMIC FRONTEND ARCHITECTURE (React JSX & State Management)
+Refactor the main layout to handle completely different user journeys using a unified theme context:
+- Admin Experience: High-level macro analytics dashboards tracking school-wide metrics, a global audit log component tracking manual attendance overrides, and an API/Token usage monitor to track and cap monthly AI infrastructure bills.
+- Teacher Experience: A live, interactive seating-chart/grid view for rapid "one-click" attendance tracking, an absence alert feed flagging chronically absent students, and an approval queue for processing uploaded digital doctor's notes.
+- Student Experience: Dynamic, circular SVG progress rings tracking individual attendance percentages (turning amber/red if a student falls below a 90% academic threshold), a daily vertical timeline component displaying today's classes with real-time status badges, and an integrated canvas/drawer for the AI study assistant.
+
+Provide clean, modular, and deeply documented code snippets for each layer. Focus heavily on security, micro-interactions (soft shadows, hover transforms), and clean state isolation between roles.

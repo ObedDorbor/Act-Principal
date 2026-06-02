@@ -3,20 +3,36 @@ info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: SmartAttend - School Management and Smart Attendance API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: auth
+    description: Authentication operations
+  - name: users
+    description: User management
+  - name: classes
+    description: Class/course management
+  - name: attendance
+    description: Attendance tracking
+  - name: assignments
+    description: Assignment management
+  - name: ai
+    description: AI-powered features
+  - name: analytics
+    description: Dashboard analytics
+  - name: audit
+    description: Audit log
+
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,13 +40,1478 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  # ─── AUTH ───────────────────────────────────────────────────────────────────
+  /auth/login:
+    post:
+      operationId: login
+      tags: [auth]
+      summary: Login with email and password
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginInput"
+      responses:
+        "200":
+          description: Logged in successfully
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthResult"
+        "401":
+          description: Invalid credentials
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /auth/logout:
+    post:
+      operationId: logout
+      tags: [auth]
+      summary: Log out
+      responses:
+        "200":
+          description: Logged out
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageResponse"
+
+  /auth/me:
+    get:
+      operationId: getMe
+      tags: [auth]
+      summary: Get current authenticated user
+      responses:
+        "200":
+          description: Current user
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+        "401":
+          description: Not authenticated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  # ─── USERS ──────────────────────────────────────────────────────────────────
+  /users:
+    get:
+      operationId: listUsers
+      tags: [users]
+      summary: List all users (admin only)
+      parameters:
+        - name: role
+          in: query
+          schema:
+            type: string
+            enum: [student, teacher, admin]
+        - name: search
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: List of users
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/User"
+    post:
+      operationId: createUser
+      tags: [users]
+      summary: Create a new user (admin only)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UserInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+
+  /users/{id}:
+    get:
+      operationId: getUser
+      tags: [users]
+      summary: Get user by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: User
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    patch:
+      operationId: updateUser
+      tags: [users]
+      summary: Update user
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UserUpdate"
+      responses:
+        "200":
+          description: Updated user
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+    delete:
+      operationId: deleteUser
+      tags: [users]
+      summary: Delete user (admin only)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Deleted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageResponse"
+
+  # ─── CLASSES ─────────────────────────────────────────────────────────────────
+  /classes:
+    get:
+      operationId: listClasses
+      tags: [classes]
+      summary: List classes (filtered by role context)
+      parameters:
+        - name: teacherId
+          in: query
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: List of classes
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Class"
+    post:
+      operationId: createClass
+      tags: [classes]
+      summary: Create a new class (admin only)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ClassInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Class"
+
+  /classes/{id}:
+    get:
+      operationId: getClass
+      tags: [classes]
+      summary: Get class by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Class
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Class"
+    patch:
+      operationId: updateClass
+      tags: [classes]
+      summary: Update class
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ClassUpdate"
+      responses:
+        "200":
+          description: Updated class
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Class"
+    delete:
+      operationId: deleteClass
+      tags: [classes]
+      summary: Delete class (admin only)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Deleted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageResponse"
+
+  /classes/{id}/students:
+    get:
+      operationId: getClassStudents
+      tags: [classes]
+      summary: Get students enrolled in a class
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: List of students
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/User"
+
+  /classes/{id}/seating:
+    get:
+      operationId: getClassSeating
+      tags: [classes]
+      summary: Get seating grid layout for a class
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Seating grid with today's attendance status per seat
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/SeatEntry"
+
+  # ─── ATTENDANCE ──────────────────────────────────────────────────────────────
+  /attendance:
+    get:
+      operationId: listAttendance
+      tags: [attendance]
+      summary: List attendance records
+      parameters:
+        - name: classId
+          in: query
+          schema:
+            type: integer
+        - name: studentId
+          in: query
+          schema:
+            type: integer
+        - name: date
+          in: query
+          schema:
+            type: string
+            format: date
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [present, absent, late, excused]
+      responses:
+        "200":
+          description: Attendance records
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/AttendanceRecord"
+    post:
+      operationId: markAttendance
+      tags: [attendance]
+      summary: Mark attendance for a student
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AttendanceInput"
+      responses:
+        "201":
+          description: Attendance marked
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AttendanceRecord"
+
+  /attendance/bulk:
+    post:
+      operationId: bulkMarkAttendance
+      tags: [attendance]
+      summary: Bulk mark attendance for multiple students in a class
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BulkAttendanceInput"
+      responses:
+        "201":
+          description: Bulk attendance marked
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/AttendanceRecord"
+
+  /attendance/{id}:
+    patch:
+      operationId: updateAttendance
+      tags: [attendance]
+      summary: Update/override attendance record (teacher/admin)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AttendanceUpdate"
+      responses:
+        "200":
+          description: Updated record
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AttendanceRecord"
+
+  /attendance/student/{studentId}/summary:
+    get:
+      operationId: getStudentAttendanceSummary
+      tags: [attendance]
+      summary: Get attendance percentage summary for a student
+      parameters:
+        - name: studentId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Attendance summary with percentage
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AttendanceSummary"
+
+  /attendance/alerts/chronic-absences:
+    get:
+      operationId: getChronicAbsenceAlerts
+      tags: [attendance]
+      summary: Get list of students with chronic absences (below 90% threshold)
+      parameters:
+        - name: classId
+          in: query
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Students with chronic absences
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/AbsenceAlert"
+
+  /attendance/today/schedule:
+    get:
+      operationId: getTodaySchedule
+      tags: [attendance]
+      summary: Get today's class schedule with real-time attendance status for student
+      parameters:
+        - name: studentId
+          in: query
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Today's class schedule with attendance statuses
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ScheduleEntry"
+
+  # ─── EXCUSE NOTES ─────────────────────────────────────────────────────────────
+  /excuse-notes:
+    get:
+      operationId: listExcuseNotes
+      tags: [attendance]
+      summary: List excuse notes (doctor notes, absence excuses)
+      parameters:
+        - name: studentId
+          in: query
+          schema:
+            type: integer
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [pending, approved, rejected]
+      responses:
+        "200":
+          description: List of excuse notes
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ExcuseNote"
+    post:
+      operationId: submitExcuseNote
+      tags: [attendance]
+      summary: Student submits an absence excuse note
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ExcuseNoteInput"
+      responses:
+        "201":
+          description: Excuse note submitted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExcuseNote"
+
+  /excuse-notes/{id}/review:
+    patch:
+      operationId: reviewExcuseNote
+      tags: [attendance]
+      summary: Teacher/admin approves or rejects an excuse note
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ExcuseNoteReview"
+      responses:
+        "200":
+          description: Excuse note reviewed
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExcuseNote"
+
+  # ─── ASSIGNMENTS ──────────────────────────────────────────────────────────────
+  /assignments:
+    get:
+      operationId: listAssignments
+      tags: [assignments]
+      summary: List assignments
+      parameters:
+        - name: classId
+          in: query
+          schema:
+            type: integer
+        - name: studentId
+          in: query
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: List of assignments
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Assignment"
+    post:
+      operationId: createAssignment
+      tags: [assignments]
+      summary: Create a new assignment (teacher/admin)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AssignmentInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Assignment"
+
+  /assignments/{id}:
+    get:
+      operationId: getAssignment
+      tags: [assignments]
+      summary: Get assignment by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Assignment
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Assignment"
+    patch:
+      operationId: updateAssignment
+      tags: [assignments]
+      summary: Update assignment
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AssignmentUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Assignment"
+    delete:
+      operationId: deleteAssignment
+      tags: [assignments]
+      summary: Delete assignment
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Deleted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageResponse"
+
+  /assignments/{id}/submissions:
+    get:
+      operationId: listSubmissions
+      tags: [assignments]
+      summary: List submissions for an assignment
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Submissions
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Submission"
+    post:
+      operationId: submitAssignment
+      tags: [assignments]
+      summary: Student submits an assignment
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SubmissionInput"
+      responses:
+        "201":
+          description: Submitted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Submission"
+
+  # ─── AI ───────────────────────────────────────────────────────────────────────
+  /ai/study-companion/chat:
+    post:
+      operationId: studyCompanionChat
+      tags: [ai]
+      summary: Student AI Study Companion — chat with context of missed lectures
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/StudyCompanionChatInput"
+      responses:
+        "200":
+          description: AI response with missed class context injected
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AIChatResponse"
+
+  /ai/integrity/analyze:
+    post:
+      operationId: analyzeWritingIntegrity
+      tags: [ai]
+      summary: Teacher AI Integrity Tracker — stylometry anomaly score vs past submissions
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/IntegrityAnalysisInput"
+      responses:
+        "200":
+          description: Anomaly score and writing style analysis
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/IntegrityAnalysisResult"
+
+  /ai/interactions:
+    get:
+      operationId: listAIInteractions
+      tags: [ai]
+      summary: List AI interaction logs (admin usage tracking)
+      parameters:
+        - name: userId
+          in: query
+          schema:
+            type: integer
+        - name: type
+          in: query
+          schema:
+            type: string
+            enum: [study_companion, integrity_check]
+      responses:
+        "200":
+          description: AI interaction logs
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/AIInteractionLog"
+
+  /ai/usage/stats:
+    get:
+      operationId: getAIUsageStats
+      tags: [ai]
+      summary: Get AI token usage and cost stats (admin)
+      responses:
+        "200":
+          description: Monthly AI usage statistics
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AIUsageStats"
+
+  # ─── ANALYTICS ────────────────────────────────────────────────────────────────
+  /analytics/school-summary:
+    get:
+      operationId: getSchoolSummary
+      tags: [analytics]
+      summary: School-wide metrics summary (admin dashboard)
+      responses:
+        "200":
+          description: School summary statistics
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SchoolSummary"
+
+  /analytics/attendance-trends:
+    get:
+      operationId: getAttendanceTrends
+      tags: [analytics]
+      summary: Attendance trends over the past 30 days (admin)
+      parameters:
+        - name: classId
+          in: query
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Daily attendance trend data
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/AttendanceTrendPoint"
+
+  /analytics/class-performance:
+    get:
+      operationId: getClassPerformance
+      tags: [analytics]
+      summary: Per-class attendance and submission rates (teacher/admin)
+      responses:
+        "200":
+          description: Class performance metrics
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ClassPerformance"
+
+  # ─── AUDIT LOG ───────────────────────────────────────────────────────────────
+  /audit-log:
+    get:
+      operationId: listAuditLog
+      tags: [audit]
+      summary: List audit log entries — manual overrides and admin actions
+      parameters:
+        - name: action
+          in: query
+          schema:
+            type: string
+        - name: userId
+          in: query
+          schema:
+            type: integer
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 50
+      responses:
+        "200":
+          description: Audit log entries
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/AuditLogEntry"
+
+# ─── SCHEMAS ──────────────────────────────────────────────────────────────────
 components:
   schemas:
     HealthStatus:
       type: object
+      required: [status]
       properties:
         status:
           type: string
-      required:
-        - status
 
+    ErrorResponse:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: string
+
+    MessageResponse:
+      type: object
+      required: [message]
+      properties:
+        message:
+          type: string
+
+    # ── Auth ──
+    LoginInput:
+      type: object
+      required: [email, password]
+      properties:
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+
+    AuthResult:
+      type: object
+      required: [user, token]
+      properties:
+        user:
+          $ref: "#/components/schemas/User"
+        token:
+          type: string
+
+    # ── User ──
+    User:
+      type: object
+      required: [id, name, email, role]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        email:
+          type: string
+        role:
+          type: string
+          enum: [student, teacher, admin]
+        avatarUrl:
+          type: ["string", "null"]
+        studentId:
+          type: ["string", "null"]
+        department:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+          format: date-time
+
+    UserInput:
+      type: object
+      required: [name, email, role, password]
+      properties:
+        name:
+          type: string
+        email:
+          type: string
+          format: email
+        role:
+          type: string
+          enum: [student, teacher, admin]
+        password:
+          type: string
+        studentId:
+          type: string
+        department:
+          type: string
+
+    UserUpdate:
+      type: object
+      properties:
+        name:
+          type: string
+        email:
+          type: string
+        department:
+          type: string
+        avatarUrl:
+          type: string
+
+    # ── Class ──
+    Class:
+      type: object
+      required: [id, name, subject, teacherId]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        subject:
+          type: string
+        teacherId:
+          type: integer
+        teacherName:
+          type: ["string", "null"]
+        schedule:
+          type: ["string", "null"]
+        room:
+          type: ["string", "null"]
+        studentCount:
+          type: integer
+        createdAt:
+          type: string
+          format: date-time
+
+    ClassInput:
+      type: object
+      required: [name, subject, teacherId]
+      properties:
+        name:
+          type: string
+        subject:
+          type: string
+        teacherId:
+          type: integer
+        schedule:
+          type: string
+        room:
+          type: string
+
+    ClassUpdate:
+      type: object
+      properties:
+        name:
+          type: string
+        subject:
+          type: string
+        teacherId:
+          type: integer
+        schedule:
+          type: string
+        room:
+          type: string
+
+    SeatEntry:
+      type: object
+      required: [row, col, studentId, studentName, status]
+      properties:
+        row:
+          type: integer
+        col:
+          type: integer
+        studentId:
+          type: integer
+        studentName:
+          type: string
+        status:
+          type: string
+          enum: [present, absent, late, excused, unmarked]
+        attendanceId:
+          type: ["integer", "null"]
+
+    # ── Attendance ──
+    AttendanceRecord:
+      type: object
+      required: [id, studentId, classId, date, status]
+      properties:
+        id:
+          type: integer
+        studentId:
+          type: integer
+        studentName:
+          type: ["string", "null"]
+        classId:
+          type: integer
+        className:
+          type: ["string", "null"]
+        date:
+          type: string
+          format: date
+        status:
+          type: string
+          enum: [present, absent, late, excused]
+        notes:
+          type: ["string", "null"]
+        overriddenBy:
+          type: ["integer", "null"]
+        createdAt:
+          type: string
+          format: date-time
+
+    AttendanceInput:
+      type: object
+      required: [studentId, classId, date, status]
+      properties:
+        studentId:
+          type: integer
+        classId:
+          type: integer
+        date:
+          type: string
+          format: date
+        status:
+          type: string
+          enum: [present, absent, late, excused]
+        notes:
+          type: string
+
+    BulkAttendanceInput:
+      type: object
+      required: [classId, date, entries]
+      properties:
+        classId:
+          type: integer
+        date:
+          type: string
+          format: date
+        entries:
+          type: array
+          items:
+            type: object
+            required: [studentId, status]
+            properties:
+              studentId:
+                type: integer
+              status:
+                type: string
+                enum: [present, absent, late, excused]
+
+    AttendanceUpdate:
+      type: object
+      required: [status]
+      properties:
+        status:
+          type: string
+          enum: [present, absent, late, excused]
+        notes:
+          type: string
+
+    AttendanceSummary:
+      type: object
+      required: [studentId, totalClasses, attended, absent, late, excused, percentage]
+      properties:
+        studentId:
+          type: integer
+        studentName:
+          type: string
+        totalClasses:
+          type: integer
+        attended:
+          type: integer
+        absent:
+          type: integer
+        late:
+          type: integer
+        excused:
+          type: integer
+        percentage:
+          type: number
+        status:
+          type: string
+          enum: [good, warning, critical]
+
+    AbsenceAlert:
+      type: object
+      required: [studentId, studentName, attendancePercentage, absentCount, classId, className]
+      properties:
+        studentId:
+          type: integer
+        studentName:
+          type: string
+        attendancePercentage:
+          type: number
+        absentCount:
+          type: integer
+        classId:
+          type: integer
+        className:
+          type: string
+        severity:
+          type: string
+          enum: [warning, critical]
+
+    ScheduleEntry:
+      type: object
+      required: [classId, className, subject, time, room, status]
+      properties:
+        classId:
+          type: integer
+        className:
+          type: string
+        subject:
+          type: string
+        time:
+          type: string
+        room:
+          type: ["string", "null"]
+        status:
+          type: string
+          enum: [present, absent, late, excused, upcoming, ongoing]
+        teacherName:
+          type: ["string", "null"]
+
+    # ── Excuse Notes ──
+    ExcuseNote:
+      type: object
+      required: [id, studentId, date, reason, status]
+      properties:
+        id:
+          type: integer
+        studentId:
+          type: integer
+        studentName:
+          type: ["string", "null"]
+        date:
+          type: string
+          format: date
+        reason:
+          type: string
+        documentUrl:
+          type: ["string", "null"]
+        status:
+          type: string
+          enum: [pending, approved, rejected]
+        reviewedBy:
+          type: ["integer", "null"]
+        reviewNote:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+          format: date-time
+
+    ExcuseNoteInput:
+      type: object
+      required: [date, reason]
+      properties:
+        date:
+          type: string
+          format: date
+        reason:
+          type: string
+        documentUrl:
+          type: string
+
+    ExcuseNoteReview:
+      type: object
+      required: [status]
+      properties:
+        status:
+          type: string
+          enum: [approved, rejected]
+        reviewNote:
+          type: string
+
+    # ── Assignments ──
+    Assignment:
+      type: object
+      required: [id, title, classId, dueDate]
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        description:
+          type: ["string", "null"]
+        classId:
+          type: integer
+        className:
+          type: ["string", "null"]
+        dueDate:
+          type: string
+          format: date
+        submissionCount:
+          type: integer
+        totalStudents:
+          type: integer
+        createdAt:
+          type: string
+          format: date-time
+
+    AssignmentInput:
+      type: object
+      required: [title, classId, dueDate]
+      properties:
+        title:
+          type: string
+        description:
+          type: string
+        classId:
+          type: integer
+        dueDate:
+          type: string
+          format: date
+
+    AssignmentUpdate:
+      type: object
+      properties:
+        title:
+          type: string
+        description:
+          type: string
+        dueDate:
+          type: string
+          format: date
+
+    Submission:
+      type: object
+      required: [id, assignmentId, studentId, content, submittedAt]
+      properties:
+        id:
+          type: integer
+        assignmentId:
+          type: integer
+        studentId:
+          type: integer
+        studentName:
+          type: ["string", "null"]
+        content:
+          type: string
+        submittedAt:
+          type: string
+          format: date-time
+        grade:
+          type: ["string", "null"]
+        integrityScore:
+          type: ["number", "null"]
+
+    SubmissionInput:
+      type: object
+      required: [content, studentId]
+      properties:
+        content:
+          type: string
+        studentId:
+          type: integer
+
+    # ── AI ──
+    StudyCompanionChatInput:
+      type: object
+      required: [studentId, message]
+      properties:
+        studentId:
+          type: integer
+        message:
+          type: string
+        conversationHistory:
+          type: array
+          items:
+            type: object
+            required: [role, content]
+            properties:
+              role:
+                type: string
+                enum: [user, assistant]
+              content:
+                type: string
+
+    AIChatResponse:
+      type: object
+      required: [reply, missedClasses, tokensUsed]
+      properties:
+        reply:
+          type: string
+        missedClasses:
+          type: array
+          items:
+            type: object
+            required: [className, date]
+            properties:
+              className:
+                type: string
+              date:
+                type: string
+        tokensUsed:
+          type: integer
+        interactionId:
+          type: integer
+
+    IntegrityAnalysisInput:
+      type: object
+      required: [submissionId, studentId, content]
+      properties:
+        submissionId:
+          type: integer
+        studentId:
+          type: integer
+        content:
+          type: string
+
+    IntegrityAnalysisResult:
+      type: object
+      required: [anomalyScore, verdict, highlights]
+      properties:
+        anomalyScore:
+          type: number
+          description: "0-100% — higher means more anomalous vs baseline"
+        verdict:
+          type: string
+          enum: [authentic, suspicious, flagged]
+        highlights:
+          type: array
+          items:
+            type: string
+        avgSentenceLength:
+          type: number
+        vocabularyComplexity:
+          type: number
+        baselineAvgSentenceLength:
+          type: ["number", "null"]
+        baselineVocabularyComplexity:
+          type: ["number", "null"]
+        analysisNotes:
+          type: string
+
+    AIInteractionLog:
+      type: object
+      required: [id, userId, type, tokensUsed, createdAt]
+      properties:
+        id:
+          type: integer
+        userId:
+          type: integer
+        userName:
+          type: ["string", "null"]
+        type:
+          type: string
+          enum: [study_companion, integrity_check]
+        tokensUsed:
+          type: integer
+        createdAt:
+          type: string
+          format: date-time
+
+    AIUsageStats:
+      type: object
+      required: [totalTokensThisMonth, totalCostUsd, studyCompanionCalls, integrityCheckCalls, monthlyLimit]
+      properties:
+        totalTokensThisMonth:
+          type: integer
+        totalCostUsd:
+          type: number
+        studyCompanionCalls:
+          type: integer
+        integrityCheckCalls:
+          type: integer
+        monthlyLimit:
+          type: integer
+        usagePercentage:
+          type: number
+        dailyBreakdown:
+          type: array
+          items:
+            type: object
+            required: [date, tokens]
+            properties:
+              date:
+                type: string
+              tokens:
+                type: integer
+
+    # ── Analytics ──
+    SchoolSummary:
+      type: object
+      required: [totalStudents, totalTeachers, totalClasses, todayAttendanceRate, pendingExcuseNotes, chronicAbsences]
+      properties:
+        totalStudents:
+          type: integer
+        totalTeachers:
+          type: integer
+        totalClasses:
+          type: integer
+        todayAttendanceRate:
+          type: number
+        pendingExcuseNotes:
+          type: integer
+        chronicAbsences:
+          type: integer
+        assignmentsDueSoon:
+          type: integer
+
+    AttendanceTrendPoint:
+      type: object
+      required: [date, presentCount, absentCount, rate]
+      properties:
+        date:
+          type: string
+        presentCount:
+          type: integer
+        absentCount:
+          type: integer
+        rate:
+          type: number
+
+    ClassPerformance:
+      type: object
+      required: [classId, className, subject, attendanceRate, submissionRate, studentCount]
+      properties:
+        classId:
+          type: integer
+        className:
+          type: string
+        subject:
+          type: string
+        attendanceRate:
+          type: number
+        submissionRate:
+          type: number
+        studentCount:
+          type: integer
+        teacherName:
+          type: ["string", "null"]
+
+    # ── Audit Log ──
+    AuditLogEntry:
+      type: object
+      required: [id, action, performedBy, targetType, createdAt]
+      properties:
+        id:
+          type: integer
+        action:
+          type: string
+        performedBy:
+          type: integer
+        performedByName:
+          type: ["string", "null"]
+        targetType:
+          type: string
+        targetId:
+          type: ["integer", "null"]
+        details:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+          format: date-time
